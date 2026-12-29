@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Weighbridge Capture &amp; Party-Ledger Slip · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Weighbridge Ledger <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your log is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Foundries, forges &amp; scrap handling · India and the Philippines</p>
+    <h1>Weighbridge capture and party-wise weight ledger</h1>
+    <p class="lede">Record gross, tare and net per vehicle against a party and a job, print a weight slip, and keep a party-wise weight ledger reconciled day by day. The log is append-only and tamper-evident: a mistake is fixed by a new entry that supersedes the old one, and every total is replayed from the weighings still in force.</p>
+    <div class="who">
+      <span class="pill">Foundries, forge shops, scrap units billing by weight</span>
+      <span class="pill reg">Legal Metrology (General) Rules 2011</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="verline" id="verification-banner" hidden></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="record" aria-pressed="true">Record a weighing</button>
+    <button type="button" data-tab="log" aria-pressed="false">Weighbridge log</button>
+    <button type="button" data-tab="parties" aria-pressed="false">Party ledger</button>
+    <button type="button" data-tab="reconcile" aria-pressed="false">Daily reconciliation</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Weighbridge &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── record a weighing ───────── -->
+  <section class="card panel" id="panel-record">
+    <h2>Record a weighing</h2>
+
+    <div class="corrbanner" id="correction-banner" hidden>
+      <p id="correction-text"></p>
+      <div class="field">
+        <label for="p-reason">Reason for this correction <span class="hint">kept on the log against the new entry</span></label>
+        <div class="inp"><input type="text" id="p-reason" placeholder="gross re-read; slip torn; wrong party"></div>
+      </div>
+      <button class="btn ghost" type="button" id="correction-cancel">Cancel — record a fresh weighing instead</button>
+    </div>
+
+    <form id="weigh-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="p-party">Party <span class="hint">the customer this is billed to</span></label>
+          <div class="inp"><input type="text" id="p-party" required placeholder="Acme Steels"></div>
+        </div>
+        <div class="field">
+          <label for="p-vehicle">Vehicle number</label>
+          <div class="inp"><input type="text" id="p-vehicle" required placeholder="KA 01 AB 1234"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-material">Material or job <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="p-material" placeholder="MS scrap"></div>
+        </div>
+        <div class="field">
+          <label for="p-direction">Direction</label>
+          <select id="p-direction">
+            <option value="in">In — material received</option>
+            <option value="out">Out — load dispatched</option>
+          </select>
+        </div>
+      </div>
+      <div class="weighrow" id="weigh-weights">
+        <div class="field">
+          <label for="p-gross">Gross, kg <span class="hint">loaded</span></label>
+          <div class="inp"><input type="text" id="p-gross" inputmode="numeric" placeholder="26340"></div>
+        </div>
+        <div class="field">
+          <label for="p-tare">Tare, kg <span class="hint">empty</span></label>
+          <div class="inp"><input type="text" id="p-tare" inputmode="numeric" placeholder="9340"></div>
+        </div>
+        <div class="field netpreview">
+          <label>Net, kg</label>
+          <div class="netbox" id="net-preview">—</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-weighed">Weighed at <span class="hint">defaults to now</span></label>
+          <div class="inp"><input type="datetime-local" id="p-weighed"></div>
+        </div>
+        <div class="field">
+          <label for="p-note">Note <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="p-note"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="weigh-save">Record this weighing</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+      <p class="note">Every weighing is sealed into the log as it is saved and can never be edited or deleted. A mistake is put right by recording a correction from the log, which keeps both the old entry and the new one.</p>
+    </form>
+  </section>
+
+  <!-- ───────── weighbridge log ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Weighbridge log, newest first</h2>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="verify-run">Check the log has not been tampered with</button>
+      <a class="btn ghost" id="ledger-export" href="api/ledger.csv" download="weighbridge-ledger.csv">Download the whole log</a>
+    </div>
+    <div id="verify-answer"></div>
+    <p class="empty" id="log-empty" hidden>No weighings recorded yet. Record the first one under <strong>Record a weighing</strong>.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown board" id="log-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Weighed</th><th>Party</th><th>Vehicle</th><th>Material</th>
+            <th class="num">Gross</th><th class="num">Tare</th><th class="num">Net</th><th>Dir</th><th>Standing</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">A green row is in force. A struck-through row has been corrected or cancelled by a later entry — it stays on the log for the record. Net is always gross minus tare, in kilograms. A reading not on the weighbridge's scale division is flagged for you to check.</p>
+  </section>
+
+  <!-- ───────── party ledger ───────── -->
+  <section class="card panel" id="panel-parties" hidden>
+    <h2>Party-wise weight ledger</h2>
+    <div id="lookalikes"></div>
+    <p class="empty" id="parties-empty" hidden>No weighings in force yet.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown board" id="parties-table">
+        <thead>
+          <tr><th>Party</th><th class="num">In, kg</th><th class="num">Out, kg</th><th class="num">Net total, kg</th><th class="num">Weighings</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Totals are replayed from the weighings still in force, so a correction recorded later gives the same figure as one recorded in order. Spellings that differ only in case, spacing or punctuation are counted as one party; names that are merely close are shown above for you to check, never merged on their own.</p>
+  </section>
+
+  <!-- ───────── daily reconciliation ───────── -->
+  <section class="card panel" id="panel-reconcile" hidden>
+    <h2>Daily reconciliation</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="recon-day">Day</label>
+        <div class="inp"><input type="date" id="recon-day"></div>
+      </div>
+      <div class="field reconbtns">
+        <label>&nbsp;</label>
+        <div class="btnrow nomargin">
+          <a class="btn ghost" id="recon-export" href="api/reconciliation.csv">Download this day</a>
+          <button class="btn ghost" type="button" id="recon-print">Print it</button>
+        </div>
+      </div>
+    </div>
+    <div id="recon-body"></div>
+  </section>
+
+  <!-- ───────── weighbridge & settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Weighbridge and settings</h2>
+
+    <h3 class="sub">Your business and weighbridge</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-business">Business name</label>
+        <div class="inp"><input type="text" id="s-business" placeholder="Acme Steels &amp; Foundry"></div>
+      </div>
+      <div class="field">
+        <label for="s-market">Market</label>
+        <select id="s-market">
+          <option value="IN">India</option>
+          <option value="PH">Philippines</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-weighbridge">Weighbridge name <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-weighbridge" placeholder="Platform 1"></div>
+      </div>
+      <div class="field">
+        <label for="s-locality">City / municipality <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-locality" placeholder="Belgaum"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-capacity">Capacity, kg <span class="hint">0 if not set</span></label>
+        <div class="inp"><input type="number" id="s-capacity" min="0" max="1000000" step="1000"></div>
+      </div>
+      <div class="field">
+        <label for="s-division">Scale division (e), kg <span class="hint">usually 10, 20 or 50</span></label>
+        <div class="inp"><input type="number" id="s-division" min="0" max="1000000" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="s-serial">Serial / model no. <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-serial"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Legal Metrology stamping (verification)</h3>
+    <p class="hint">A weighbridge must carry a current Legal Metrology verification stamp to be used for trade. This tool watches the date on your own certificate — it does not verify anything itself and cannot make a weighbridge compliant. <strong>Check the interval against the current rules:</strong> under the Legal Metrology (General) Rules 2011 as amended by the Seventh Amendment of December 2025, an electronic weighbridge is not on the 24-month list, so this tool defaults to 12 months and must be reverified after any repair or reinstallation. Record the date on your certificate and set the interval your inspector actually gives you.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="s-verified">Verified on <span class="hint">date on the certificate</span></label>
+        <div class="inp"><input type="date" id="s-verified"></div>
+      </div>
+      <div class="field">
+        <label for="s-interval">Interval, months <span class="hint">check current rules</span></label>
+        <div class="inp"><input type="number" id="s-interval" min="1" max="120" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="s-cert">Certificate no. <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="s-cert"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-verifier">Verified by <span class="hint">the State Legal Metrology officer, or a Government Approved Test Centre</span></label>
+      <div class="inp"><input type="text" id="s-verifier" placeholder="State Legal Metrology Department"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save these settings</button>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine, written for your eyes only. Back it up by copying that file. Nothing is ever sent anywhere — no account, no telemetry, no portal.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">The weight slip is this tool's own layout</h3>
+    <p class="hint">The slip this tool prints is a working layout of its own — it is <strong>not</strong> a statutory form. Before you use a printed slip for anything official — a tax invoice, a dispatch document, a dispute — check what your own State Legal Metrology rules and your GST invoicing require, and add the fields they prescribe.</p>
+
+    <h3 class="sub">Official references</h3>
+    <p class="hint">This tool has no connection to any government system. Plain text to copy into your own browser.</p>
+    <pre tabindex="0">India
+  Legal Metrology, Dept of Consumer Affairs   https://consumeraffairs.nic.in
+  GST portal                                  https://www.gst.gov.in
+
+Philippines
+  DTI (weights and measures)                  https://www.dti.gov.ph
+
+Your State Legal Metrology office issues and stamps the certificate the dates
+on this page come from. Nothing typed here is checked against it.</pre>
+  </section>
+
+</main>
+
+<!-- the printable weight slip, filled on demand from an entry -->
+<section id="slip-sheet" hidden aria-label="Weight slip"></section>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your log stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

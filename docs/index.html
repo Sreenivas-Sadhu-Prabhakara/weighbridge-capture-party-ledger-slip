@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Weighbridge Capture &amp; Party-Ledger Slip · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for foundries, forge shops and scrap units that bill by weighbridge weight: capture gross, tare and net per vehicle against a party and a job, print a weight slip, and keep an append-only, tamper-evident party-wise weight ledger reconciled day by day.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Weighbridge Ledger <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Foundries, forges &amp; scrap handling · India and the Philippines</p>
+    <h1>Weighbridge capture and party-wise weight ledger</h1>
+    <p class="lede">Weighbridge gross, tare and net get written on paper slips, and reconciling the weights to parties, vehicles and jobs is a manual slog. This records each weighing once, prints a slip, and keeps a party-wise weight ledger reconciled day by day — on your own machine, in one file, with nothing sent anywhere.</p>
+    <div class="who">
+      <span class="pill">Foundries, forge shops, scrap-handling units</span>
+      <span class="pill reg">Legal Metrology (General) Rules 2011</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>A weighbridge books a lorry twice — loaded and empty — and the difference is the net weight a party is billed on and a regulator can ask you to reconcile. This tool captures that weighing once: the <strong>party</strong>, the <strong>vehicle</strong>, the <strong>material or job</strong>, the <strong>gross</strong> and the <strong>tare</strong>. The net is gross minus tare, computed in whole kilograms and never as a binary float, so the figure reads the same every time.</p>
+    <p>It then does three things a stack of slips cannot:</p>
+    <ul>
+      <li><strong>Prints a weight slip</strong> for the vehicle at the gate.</li>
+      <li><strong>Keeps a party-wise weight ledger</strong> — every party's net total, in and out, replayed from the weighings still in force.</li>
+      <li><strong>Reconciles a day</strong> — the day's total net, split by direction and by party, to check against the paper.</li>
+    </ul>
+
+    <h2>The log is append-only and tamper-evident</h2>
+    <p>A weight ledger is a record someone may be billed from or audited against, so this tool treats it like one.</p>
+    <ul>
+      <li><strong>Nothing is ever edited or deleted.</strong> A weighing is sealed the moment it is saved. A mistake is put right by recording a <em>correction</em> — a new entry that supersedes the old one and gives a reason — or a <em>cancellation</em>. Both the original and the new entry stay on the log, the original struck through.</li>
+      <li><strong>Every total is replayed, never stored.</strong> A party's net and a day's reconciliation are worked out from the entries in force each time they are read, so a correction recorded late gives exactly the figure it would have in order.</li>
+      <li><strong>Each entry is sealed into a hash chain.</strong> Every entry carries a SHA-256 hash of the entry before it and of its own contents, so a quiet change to a past weighing — or an entry cut out of the middle — no longer matches, and the <em>Check the log</em> button re-walks the chain and names the first entry where it breaks.</li>
+    </ul>
+
+    <h2>The weighbridge's verification stamp</h2>
+    <p>A weighbridge must carry a current <strong>Legal Metrology verification stamp</strong> to be used for trade. This tool watches the date on <em>your</em> certificate and shows whether it is current, due soon or lapsed — and if no date has been recorded it says exactly that, never that the weighbridge is "verified". It does not verify anything itself and cannot make a weighbridge compliant.</p>
+    <p>Under the <strong>Legal Metrology (General) Rules, 2011, rule 27(2)</strong>, as amended by the <strong>Seventh Amendment Rules of December 2025 (G.S.R. 905(E), 18 December 2025)</strong>, reverification is every 24 months for a named list of instruments (weights, capacity and length measures, tapes, beam scales, counter machines, and now petrol and diesel dispensers), 60 months for storage tanks, and 12 months for everything else. An electronic weighbridge is not on the 24-month list, so this tool <strong>defaults to 12 months</strong> and asks you to <strong>check the interval against the current rules</strong> and against what your inspector actually gives you. An instrument must also be reverified after any repair or reinstallation — record the new certificate date when that happens.</p>
+
+    <h2>A worked example</h2>
+    <p>These figures are made up, to show the shape. The tool starts empty.</p>
+    <pre tabindex="0">Entry #14   2026-12-29 09:12   Acme Steels   KA 01 AB 1234   MS scrap   IN
+  gross 26,340 kg   tare 9,340 kg   net 17,000 kg
+
+Party ledger — Acme Steels
+  in 41,000 kg   out 8,000 kg   net total 49,000 kg   over 4 weighings
+
+Daily reconciliation — 2026-12-29
+  net total 63,000 kg   in 55,000 kg   out 8,000 kg   7 weighings
+  (1 correction dated this day — why a total may not match the raw slips)</pre>
+    <p>If entry #14's gross was really 27,340 kg, you record a correction: the ledger moves to 50,000 kg, entry #14 stays on the log struck through, and the hash chain still verifies.</p>
+
+    <h2>Who it's for</h2>
+    <p>Foundries, forge shops and scrap-handling units in <strong>India</strong> and the <strong>Philippines</strong> that bill by weighbridge weight — the operators without a computerised weighbridge integration, where the weight is read off the indicator and written on a slip.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o weighbridge-capture-party-ledger-slip .
+./weighbridge-capture-party-ledger-slip
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./weighbridge-capture-party-ledger-slip -addr 127.0.0.1:8137 -data ~/weighbridge.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your weighbridge settings and the whole log. It is written with owner-only permissions, and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. An empty or unreadable file is refused rather than opened as a new, empty log. Back it up by copying that one file.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no update check, no third-party script or font, and no connection to any government system.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Gross · tare · net</h3><p>Captured per vehicle against a party and a job, in whole kilograms. A tare heavier than the gross is refused, and a reading off the weighbridge's scale division is flagged.</p></div>
+      <div class="feat"><h3>Printable weight slip</h3><p>A slip for the gate, carrying the party, vehicle, weights and the verification status. It is this tool's own layout, clearly marked as not a statutory form.</p></div>
+      <div class="feat"><h3>Party-wise ledger</h3><p>Every party's net total, in and out, replayed from the weighings in force. Spellings that differ only in case or punctuation are one party; near-misses are flagged, never merged on their own.</p></div>
+      <div class="feat"><h3>Daily reconciliation</h3><p>A day's net total split by direction and party, with the count of corrections dated that day so a mismatch with the paper has a reason. Exports as CSV and prints.</p></div>
+      <div class="feat"><h3>Append-only &amp; tamper-evident</h3><p>No edit, no delete, no back-dating. Corrections supersede; a SHA-256 hash chain catches a quiet change and names where it broke.</p></div>
+      <div class="feat"><h3>Verification clock</h3><p>Watches the date on your Legal Metrology certificate and flags it current, due soon or lapsed — and says plainly when no date has been recorded.</p></div>
+    </div>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p><strong>This tool records weights; it does not verify them, bill them or make anyone compliant.</strong> It is a capture and reconciliation aid, not a legal-metrology instrument and not an invoicing or tax tool.</p>
+      <p><strong>The weight slip is Open MSME's own working layout, not a statutory form.</strong> Before using a printed slip for a tax invoice, a dispatch document or a dispute, check what your State Legal Metrology rules and your GST invoicing require, and add the fields they prescribe.</p>
+      <p><strong>The verification interval is a figure you must confirm.</strong> The 12-month default is this tool's reading of the 2025 amendment for an electronic weighbridge; the rules change and your inspector's certificate governs. The tool prints <strong>no penalty figures</strong> — the Jan Vishwas (Amendment of Provisions) Act 2026 replaced many first-time Legal Metrology penalties with an improvement notice from 1 May 2026, and amounts are better read off the current notice than printed here. It computes <strong>no money and no tax</strong>: GST, and the 2% GST TDS on scrap supplies from 1 November 2026, are an invoicing tool's job, not this one's.</p>
+      <p>It knows only what you typed in: a weighing you did not record cannot appear, and a weight typed wrongly stays wrong until you correct it.</p>
+    </div>
+
+    <h2>Part of Open MSME</h2>
+    <p>This is one of the <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> tools — free, single-purpose, offline software for micro and small businesses. A related tool keeps a due-date register for gauges and instruments: the <a href="https://sreenivas-sadhu-prabhakara.github.io/gauge-calibration-due-date-register/">Gauge Calibration Due-Date Register</a>. MIT licensed.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

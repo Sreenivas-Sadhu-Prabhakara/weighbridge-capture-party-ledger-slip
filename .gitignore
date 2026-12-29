@@ -1,0 +1,19 @@
+# the built binary
+/weighbridge-capture-party-ledger-slip
+/weighbridge-capture-party-ledger-slip.exe
+
+# the weighbridge log — these are a business's own records, never commit them
+*-data.json
+*-data.json.tmp-*
+weighbridge-ledger.csv
+daily-reconciliation.csv
+
+# scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
